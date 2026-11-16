@@ -7,9 +7,13 @@ Segue o estilo do projeto de Aluno visto em sala: Controllers → Servicos → R
 
 | Nome | RA |
 |---|---|
-| _Integrante 1_ | _preencher_ |
-| _Integrante 2_ | _preencher_ |
-| _Integrante 3_ | _preencher_ |
+| Ana Carolina Morato | 2520819 |
+| Barbabá Rocha da Cunha | 2501201 |
+| Deyvid Carvvalho | 2506142 |
+| Kaun Fernando Gomes | 2525302 |
+| Larissa Regina Correa | 2508341 |
+| Murillo de Lima Freitas | 2508097 |
+| Rayca Fernandes Oliveira | 2502868 |
 
 ## Cenário
 
