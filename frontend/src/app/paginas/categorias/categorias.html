@@ -1,0 +1,64 @@
+<div class="pagina">
+  <h1>Categorias</h1>
+
+  <h2>{{ editandoId() === null ? 'Nova categoria' : 'Editar categoria' }}</h2>
+
+  <form class="formulario" (ngSubmit)="salvar()">
+    <label>
+      Nome
+      <input type="text" name="nome" [(ngModel)]="nome" />
+    </label>
+
+    <label>
+      Descrição
+      <input type="text" name="descricao" [(ngModel)]="descricao" />
+    </label>
+
+    <div class="acoes">
+      <button type="submit">{{ editandoId() === null ? 'Cadastrar' : 'Salvar alterações' }}</button>
+      @if (editandoId() !== null) {
+        <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  @if (erros().length > 0) {
+    <ul class="erros">
+      @for (mensagem of erros(); track $index) {
+        <li>{{ mensagem }}</li>
+      }
+    </ul>
+  }
+
+  @if (sucesso()) {
+    <p class="sucesso">{{ sucesso() }}</p>
+  }
+
+  <div class="tabela-rolavel">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Descrição</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (categoria of categorias(); track categoria.id) {
+          <tr>
+            <td>{{ categoria.nome }}</td>
+            <td>{{ categoria.descricao }}</td>
+            <td class="acoes">
+              <button type="button" class="secundario" (click)="editar(categoria)">Editar</button>
+              <button type="button" class="perigo" (click)="remover(categoria)">Excluir</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="3" class="vazio">Nenhuma categoria cadastrada. Preencha o formulário acima para criar a primeira.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

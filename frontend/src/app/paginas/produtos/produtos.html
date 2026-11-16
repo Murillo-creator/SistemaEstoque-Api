@@ -1,0 +1,97 @@
+<div class="pagina">
+  <h1>Produtos</h1>
+
+  <h2>{{ editandoId() === null ? 'Novo produto' : 'Editar produto' }}</h2>
+
+  <form class="formulario" (ngSubmit)="salvar()">
+    <label>
+      Nome
+      <input type="text" name="nome" [(ngModel)]="nome" />
+    </label>
+
+    <label>
+      Preço (R$)
+      <input type="number" name="preco" step="0.01" [(ngModel)]="preco" />
+    </label>
+
+    <label>
+      Quantidade em estoque
+      <input type="number" name="quantidadeEstoque" [(ngModel)]="quantidadeEstoque" />
+    </label>
+
+    <label>
+      Categoria
+      <select name="categoriaId" [(ngModel)]="categoriaId">
+        <option [ngValue]="null">Selecione...</option>
+        @for (categoria of categorias(); track categoria.id) {
+          <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="acoes">
+      <button type="submit">{{ editandoId() === null ? 'Cadastrar' : 'Salvar alterações' }}</button>
+      @if (editandoId() !== null) {
+        <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  @if (erros().length > 0) {
+    <ul class="erros">
+      @for (mensagem of erros(); track $index) {
+        <li>{{ mensagem }}</li>
+      }
+    </ul>
+  }
+
+  @if (sucesso()) {
+    <p class="sucesso">{{ sucesso() }}</p>
+  }
+
+  <div class="filtro">
+    <label for="filtroCategoria">Filtrar por categoria</label>
+    <select
+      id="filtroCategoria"
+      [ngModel]="filtroCategoriaId()"
+      (ngModelChange)="filtrar($event)"
+    >
+      <option [ngValue]="null">Todas</option>
+      @for (categoria of categorias(); track categoria.id) {
+        <option [ngValue]="categoria.id">{{ categoria.nome }}</option>
+      }
+    </select>
+  </div>
+
+  <div class="tabela-rolavel">
+    <table>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Categoria</th>
+          <th class="numero">Preço</th>
+          <th class="numero">Estoque</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (produto of produtos(); track produto.id) {
+          <tr>
+            <td>{{ produto.nome }}</td>
+            <td>{{ produto.categoriaNome }}</td>
+            <td class="numero">{{ produto.preco | currency: 'BRL' }}</td>
+            <td class="numero">{{ produto.quantidadeEstoque }}</td>
+            <td class="acoes">
+              <button type="button" class="secundario" (click)="editar(produto)">Editar</button>
+              <button type="button" class="perigo" (click)="remover(produto)">Excluir</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="vazio">Nenhum produto encontrado. Cadastre um produto no formulário acima.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

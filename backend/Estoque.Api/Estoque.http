@@ -1,0 +1,95 @@
+@Estoque_Api = http://localhost:5128
+
+### 1) Login (usuário padrão do appsettings.json). Copie o token da resposta e cole em @token
+POST {{Estoque_Api}}/api/auth/login
+Content-Type: application/json
+
+{ "login": "admin", "senha": "admin123" }
+
+###
+@token = COLE_O_TOKEN_AQUI
+
+### ---------------- CONSULTAS (públicas, não precisam de token) ----------------
+
+### Listar produtos (200) - já vem com categoriaNome
+GET {{Estoque_Api}}/api/produto
+
+### Listar os produtos de uma categoria
+GET {{Estoque_Api}}/api/produto?categoriaId=1
+
+### Buscar por id (200) e id inexistente (404)
+GET {{Estoque_Api}}/api/produto/1
+
+###
+GET {{Estoque_Api}}/api/produto/9999
+
+### Listar categorias
+GET {{Estoque_Api}}/api/categoria
+
+### Relatório de estoque
+GET {{Estoque_Api}}/api/relatorio/estoque
+
+### ---------------- ESCRITA (exige token) ----------------
+
+### Sem token => 401
+POST {{Estoque_Api}}/api/produto
+Content-Type: application/json
+
+{ "nome": "Webcam Full HD", "preco": 199.9, "quantidadeEstoque": 10, "categoriaId": 1 }
+
+### Cadastrar produto => 201 com Location
+POST {{Estoque_Api}}/api/produto
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Webcam Full HD", "preco": 199.9, "quantidadeEstoque": 10, "categoriaId": 1 }
+
+### Produto inválido => 400 com as mensagens da biblioteca
+POST {{Estoque_Api}}/api/produto
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "ab", "preco": 0, "quantidadeEstoque": -1, "categoriaId": 1 }
+
+### Categoria inexistente => 400
+POST {{Estoque_Api}}/api/produto
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Produto sem categoria", "preco": 50, "quantidadeEstoque": 1, "categoriaId": 999 }
+
+### Atualizar produto => 200 com o produto atualizado
+PUT {{Estoque_Api}}/api/produto/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Mouse sem fio", "preco": 64.9, "quantidadeEstoque": 25, "categoriaId": 1 }
+
+### Excluir produto => 204 (ou 404)
+DELETE {{Estoque_Api}}/api/produto/9999
+Authorization: Bearer {{token}}
+
+### JSON malformado => 400
+POST {{Estoque_Api}}/api/produto
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "quebrado",
+
+### Cadastrar categoria => 201
+POST {{Estoque_Api}}/api/categoria
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Cabos e adaptadores", "descricao": "Cabos HDMI, USB e adaptadores" }
+
+### Atualizar categoria => 200
+PUT {{Estoque_Api}}/api/categoria/4
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Cabos", "descricao": "Cabos e adaptadores" }
+
+### Excluir categoria COM produtos => 400
+DELETE {{Estoque_Api}}/api/categoria/1
+Authorization: Bearer {{token}}

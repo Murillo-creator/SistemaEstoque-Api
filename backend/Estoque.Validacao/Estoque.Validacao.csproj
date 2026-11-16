@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- Metadados do pacote NuGet (R3). PackageVersion usa o valor de Version se não for informado. -->
+    <PackageId>Estoque.Validacao</PackageId>
+    <Version>1.1.0</Version>
+    <Authors>Grupo Estoque</Authors>
+    <Description>Regras de validação do domínio de estoque (Categoria e Produto)</Description>
+  </PropertyGroup>
+
+  <!--
+    Gera a versão 1.0.0 (somente ValidadorProduto), sem o ValidadorCategoria:
+    dotnet pack Estoque.Validacao/Estoque.Validacao.csproj -c Release -p:PackageVersion=1.0.0 -p:VersaoLegada=true -o FeedNuGetLocal
+  -->
+  <ItemGroup Condition="'$(VersaoLegada)' == 'true'">
+    <Compile Remove="ValidadorCategoria.cs" />
+  </ItemGroup>
+
+</Project>

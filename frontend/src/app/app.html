@@ -1,0 +1,11 @@
+@if (auth.estaAutenticado()) {
+  <nav class="menu">
+    <strong>Estoque</strong>
+    <a routerLink="/produtos" routerLinkActive="ativo">Produtos</a>
+    <a routerLink="/categorias" routerLinkActive="ativo">Categorias</a>
+    <a routerLink="/relatorio" routerLinkActive="ativo">Relatório</a>
+    <button type="button" class="secundario" (click)="sair()">Sair</button>
+  </nav>
+}
+
+<router-outlet />

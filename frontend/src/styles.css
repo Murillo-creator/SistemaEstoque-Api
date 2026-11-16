@@ -1,0 +1,257 @@
+:root {
+  --fundo: #0f172a;
+  --superficie: #1e293b;
+  --borda: #334155;
+  --texto: #e5e7eb;
+  --texto-suave: #94a3b8;
+  --destaque: #38bdf8;
+  --perigo: #f87171;
+  --alerta: #fbbf24;
+  --sucesso: #4ade80;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  color: var(--destaque);
+}
+
+a {
+  color: var(--destaque);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--destaque);
+  outline-offset: 2px;
+}
+
+.pagina {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+/* ---------- menu ---------- */
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 32px;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--borda);
+}
+
+.menu strong {
+  margin-right: 12px;
+}
+
+.menu a {
+  text-decoration: none;
+  color: var(--texto);
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.menu a.ativo {
+  color: var(--destaque);
+  border-bottom-color: var(--destaque);
+}
+
+.menu button {
+  margin-left: auto;
+}
+
+/* ---------- formulários ---------- */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 400px;
+  margin-bottom: 24px;
+}
+
+form.formulario {
+  max-width: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
+}
+
+form.formulario .acoes {
+  display: flex;
+  gap: 8px;
+  grid-column: 1 / -1;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+input, select {
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--borda);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+}
+
+input:disabled {
+  opacity: 0.6;
+}
+
+button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  background: var(--destaque);
+  color: var(--fundo);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+  width: fit-content;
+}
+
+button.secundario {
+  background: transparent;
+  color: var(--texto);
+  border: 1px solid var(--borda);
+}
+
+button.perigo {
+  background: transparent;
+  color: var(--perigo);
+  border: 1px solid var(--perigo);
+}
+
+/* ---------- tabelas ---------- */
+.tabela-rolavel {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+  border-bottom: 1px solid var(--borda);
+}
+
+th {
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+
+td.numero, th.numero {
+  text-align: right;
+}
+
+td.acoes {
+  display: flex;
+  gap: 8px;
+}
+
+tr.abaixo td {
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.selo {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid var(--borda);
+}
+
+.selo.entrada {
+  color: var(--sucesso);
+  border-color: var(--sucesso);
+}
+
+.selo.saida {
+  color: var(--alerta);
+  border-color: var(--alerta);
+}
+
+.selo.alerta {
+  color: var(--alerta);
+  border-color: var(--alerta);
+}
+
+/* ---------- mensagens ---------- */
+.erro {
+  color: var(--perigo);
+}
+
+ul.erros {
+  color: var(--perigo);
+  margin: 0 0 16px;
+  padding-left: 20px;
+}
+
+.sucesso {
+  color: var(--sucesso);
+}
+
+.vazio {
+  color: var(--texto-suave);
+  padding: 16px 8px;
+}
+
+/* ---------- resumo (relatório) ---------- */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.resumo div {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.resumo dt {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.resumo dd {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.filtro {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .pagina {
+    padding: 16px;
+  }
+
+  .menu {
+    padding: 12px 16px;
+  }
+}

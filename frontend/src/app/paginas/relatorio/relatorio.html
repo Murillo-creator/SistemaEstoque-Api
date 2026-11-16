@@ -1,0 +1,55 @@
+<div class="pagina">
+  <h1>Relatório de estoque</h1>
+
+  @if (erros().length > 0) {
+    <ul class="erros">
+      @for (mensagem of erros(); track $index) {
+        <li>{{ mensagem }}</li>
+      }
+    </ul>
+  }
+
+  @if (relatorio(); as r) {
+    <dl class="resumo">
+      <div>
+        <dt>Produtos cadastrados</dt>
+        <dd>{{ r.totalProdutos }}</dd>
+      </div>
+      <div>
+        <dt>Itens em estoque</dt>
+        <dd>{{ r.totalItensEmEstoque }}</dd>
+      </div>
+      <div>
+        <dt>Valor total do estoque</dt>
+        <dd>{{ r.valorTotalEstoque | currency: 'BRL' }}</dd>
+      </div>
+    </dl>
+
+    <h2>Produtos com estoque baixo (até {{ r.limiteEstoqueBaixo }} unidades)</h2>
+
+    <div class="tabela-rolavel">
+      <table>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Categoria</th>
+            <th class="numero">Estoque</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (produto of r.produtosEstoqueBaixo; track produto.id) {
+            <tr class="abaixo">
+              <td>{{ produto.nome }}</td>
+              <td>{{ produto.categoriaNome }}</td>
+              <td class="numero">{{ produto.quantidadeEstoque }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="vazio">Nenhum produto com estoque baixo. O estoque está em dia.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

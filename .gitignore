@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Banco SQLite gerado em tempo de execução (é recriado pelas migrations + seed)
+*.db
+*.db-shm
+*.db-wal
+
+# Angular / Node
+node_modules/
+.angular/
+dist/
+out-tsc/
+
+# O feed NuGet local (backend/FeedNuGetLocal/*.nupkg) DEVE ser versionado: é um entregável.
