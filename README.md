@@ -108,4 +108,4 @@ Para voltar ao estado inicial, apague `estoque.db` (e `-shm`/`-wal`) e suba a AP
 |---|---|
 | [`docs/arquitetura.md`](docs/arquitetura.md) | Camadas, fluxo entre Angular, API e banco, e o relacionamento Categoria 1:N Produto |
 | [`docs/api-referencia.md`](docs/api-referencia.md) | Cada endpoint, exemplos de requisição/resposta, validações e status HTTP |
-| [`docs/guia-alteracoes.md`](docs/guia-alteracoes-prova.md) | Passo a passo de algumas alterações |
+| [`docs/guia-alteracoes.md`](docs/guia-alteracoes.md) | Passo a passo de algumas alterações |
