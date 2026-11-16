@@ -24,6 +24,113 @@ Passo a passo das alterações que podem ser pedidas. Cada cenário diz **em que
 
 ---
 
+## Roteiro de estudo — caminho de um produto
+
+Use este roteiro para entender como um cadastro atravessa o front-end, a API e o banco. Primeiro, leia os arquivos na ordem abaixo. Ao terminar cada um, tente explicar sua responsabilidade sem consultar o código.
+
+### 1. Leitura guiada
+
+| Ordem | Arquivo | O que observar |
+|---|---|---|
+| 1 | `backend/Estoque.Api/Program.cs` | Configuração da aplicação, registros de injeção de dependência, SQLite/EF Core, autenticação JWT, CORS e pipeline HTTP. Na inicialização, aplica migrations e executa o seed. |
+| 2 | `backend/Estoque.Api/Controllers/ProdutoController.cs` | Endpoints de produto, chamada a `IProdutoServico`, tradução dos resultados em respostas HTTP e `[Authorize]` nas operações de escrita. |
+| 3 | `backend/Estoque.Api/Servicos/ProdutoServico.cs` | Coordenação do cadastro, consulta, atualização e remoção. Aqui ficam regras de negócio, como verificar se a categoria existe, e a conversão entre DTO e entidade. |
+| 4 | `backend/Estoque.Api/Servicos/ProdutoValidacaoServico.cs` | Adaptador da API: chama as regras da biblioteca e monta as mensagens de erro que o restante da API usa. |
+| 5 | `backend/Estoque.Validacao/ValidadorProduto.cs` | Regras de formato independentes de ASP.NET Core e EF Core: nome entre 3 e 100 caracteres, preço maior que zero e até 1.000.000, quantidade de 0 a 1.000.000. |
+| 6 | `backend/Estoque.Api/Dados/EstoqueDbContext.cs` | `DbSet`s das entidades e mapeamentos do banco, incluindo a relação Categoria–Produto e a restrição de exclusão. |
+
+Para completar o percurso até o banco, leia também `backend/Estoque.Api/Repositorios/ProdutoRepositorio.cs`: é o repositório que usa o `EstoqueDbContext` para buscar, adicionar, remover e salvar produtos.
+
+### 2. Reconstrução do caminho de uma requisição
+
+Feche os arquivos e desenhe o fluxo de um **POST de cadastro**. Depois compare com o diagrama:
+
+```mermaid
+sequenceDiagram
+    actor U as Usuário
+    participant A as Angular
+    participant PS as ProdutoServico (Angular)
+    participant I as tokenInterceptor
+    participant C as ProdutoController
+    participant S as ProdutoServico (API)
+    participant V as ProdutoValidacaoServico
+    participant L as ValidadorProduto (biblioteca)
+    participant CR as CategoriaRepositorio
+    participant R as ProdutoRepositorio
+    participant D as EstoqueDbContext / SQLite
+
+    U->>A: Preenche e envia o formulário
+    A->>PS: cadastrar(produto)
+    PS->>I: POST via HttpClient
+    I->>C: Envia a requisição; inclui Bearer token se houver
+    Note over C: POST exige JWT; sem token a API responde 401 antes de executar a ação
+    C->>S: CadastrarAsync(dto)
+    S->>V: Validar(dto)
+    V->>L: ValidarNome, ValidarPreco, ValidarQuantidade
+    L-->>V: Resultado de cada regra
+    V-->>S: Lista de erros
+    alt Dados fora do formato esperado
+        S-->>C: Retorna os erros de validação
+        C-->>A: 400 Bad Request
+    else Dados válidos
+        S->>CR: Busca a categoria informada
+        alt Categoria inexistente
+            CR-->>S: Não encontrada
+            S-->>C: Erro de regra de negócio
+            C-->>A: 400 Bad Request
+        else Categoria existente
+            S->>R: Adiciona o produto e salva
+            R->>D: EF Core grava no SQLite
+            D-->>R: Confirma a gravação
+            R-->>S: Operação concluída
+            S-->>C: ProdutoRespostaDto
+            C-->>A: 201 Created
+        end
+    end
+```
+
+O interceptor só acrescenta o token quando existe um e a URL é da API. A API protege o `POST`, `PUT` e `DELETE`; as consultas `GET` de produtos são públicas. Em `PUT`, o fluxo de validação e verificação da categoria também acontece; em `GET`, a biblioteca de validação não é chamada.
+
+### 3. Conceitos para explicar em voz alta
+
+**Injeção de dependência:** uma classe recebe os objetos de que precisa, em vez de criá-los diretamente. Por exemplo, `ProdutoController` recebe `IProdutoServico` no construtor; em `Program.cs`, a API registra `IProdutoServico` para usar `ProdutoServico`.
+
+**Por que `AddScoped`:** cria uma instância por escopo da requisição. Assim, serviços e repositórios podem usar o contexto de banco daquela requisição, sem compartilhar uma instância entre requisições. O contexto é descartado ao fim do escopo. `AddDbContext<EstoqueDbContext>` também registra o contexto com esse ciclo de vida por padrão.
+
+**Validação versus regra de negócio:**
+
+| Tipo | Pergunta respondida | Exemplo neste projeto |
+|---|---|---|
+| Validação (biblioteca) | Os valores enviados têm formato e limites aceitáveis? | Nome muito curto ou preço negativo. |
+| Regra de negócio (Service) | A operação é permitida considerando o estado do sistema? | A categoria informada precisa existir. |
+
+As duas situações podem resultar em `400 Bad Request`, mas têm causas diferentes: a primeira é tratada pelo `ProdutoValidacaoServico` e pela biblioteca; a segunda, pelo `ProdutoServico`, que consulta as categorias.
+
+**Por que o Controller não contém regras de negócio:** sua função é receber a requisição, chamar o Service e traduzir o resultado para HTTP. A lógica de negócio fica no Service, e as regras de formato ficam na biblioteca. Essa separação mantém as responsabilidades claras e facilita testar cada camada. Escolher `400`, `404` ou `201` é responsabilidade HTTP do Controller, não uma regra de negócio.
+
+### 4. Exercício de revisão
+
+Sem olhar as respostas, explique:
+
+1. Em qual arquivo a API registra qual implementação deve atender `IProdutoServico`?
+2. Qual classe da API chama `ValidadorProduto`?
+3. Qual é a diferença entre preço negativo e categoria inexistente?
+4. O que o Controller faz quando o Service devolve erros?
+5. Qual camada usa o `EstoqueDbContext` para acessar os produtos?
+
+<details>
+<summary>Conferir respostas</summary>
+
+1. `Program.cs`, com o registro `AddScoped<IProdutoServico, ProdutoServico>()`.
+2. `ProdutoValidacaoServico`.
+3. Preço negativo é falha de validação dos dados; categoria inexistente é uma regra de negócio não atendida. No cadastro, ambas resultam em `400`, mas são detectadas em camadas diferentes.
+4. Traduz os erros em uma resposta `400 Bad Request`.
+5. `ProdutoRepositorio`.
+
+</details>
+
+---
+
 ## Cenário 1 — Adicionar uma propriedade a `Produto`
 
 **Pedido de exemplo:** "Cada produto deve ter uma unidade de medida (`un`, `kg`, `cx`...), de até 10 caracteres, obrigatória, com valor padrão `un`."
