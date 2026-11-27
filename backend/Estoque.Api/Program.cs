@@ -61,6 +61,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddOpenApi(options =>
 {
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
     options.AddDocumentTransformer<JwtSwaggerTransformmer>();
     options.AddOperationTransformer<JwtSwaggerTransformmer>();
 });
