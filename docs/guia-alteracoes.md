@@ -44,7 +44,6 @@ Para completar o percurso até o banco, leia também `backend/Estoque.Api/Reposi
 ### 2. Reconstrução do caminho de uma requisição
 
 Feche os arquivos e desenhe o fluxo de um **POST de cadastro**. Depois compare com o diagrama:
-
 ```mermaid
 sequenceDiagram
     actor U as Usuário
